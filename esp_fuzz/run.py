@@ -34,7 +34,7 @@ def run_fuzz(
 
     mut = Mutator(seed)
     stats = {"iters": 0, "parse_errors": 0, "crashes": 0,
-             "interesting": 0, "timeouts_skipped": 0}
+             "interesting": 0}
     seen_crashes: set[str] = set()
 
     target_names = targets or tuple(TARGETS)
@@ -115,7 +115,8 @@ def main(argv: list[str] | None = None) -> int:
 
     seeds = build_seeds()
     if args.corpus:
-        seeds.update(load_corpus(args.corpus))
+        for kind, items in load_corpus(args.corpus).items():
+            seeds.setdefault(kind, []).extend(items)
     targets = tuple(t.strip() for t in args.targets.split(",") if t.strip())
     stats = run_fuzz(seeds, args.iterations, args.out, args.seed, targets)
     print(json.dumps(stats, indent=2))

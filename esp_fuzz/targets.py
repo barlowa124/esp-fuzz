@@ -18,22 +18,6 @@ except ImportError as exc:  # pragma: no cover
     ) from exc
 
 
-class TargetResult:
-    def __init__(self, name: str, ok: bool, stats: dict | None = None):
-        self.name = name
-        self.ok = ok
-        self.stats = stats or {}
-
-
-def _safe(fn, data: bytes) -> TargetResult:
-    try:
-        out = fn(data)
-        return TargetResult(getattr(fn, "__name__", "target"), True, out)
-    except (esp.ParseError, bsa.ParseError, pe.ParseError) as exc:
-        return TargetResult(getattr(fn, "__name__", "target"), False,
-                            {"parse_error": str(exc)[:120]})
-
-
 def target_esp(data: bytes) -> dict:
     pl = esp.parse_plugin(data)
     return {

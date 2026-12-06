@@ -9,7 +9,7 @@ import pytest
 from esp_fuzz.mutate import Mutator
 from esp_fuzz.run import run_fuzz
 from esp_fuzz.seeds import _bsa_seed, _esp_seed, build_seeds, load_corpus
-from esp_fuzz.targets import TARGETS, target_esp
+from esp_fuzz.targets import TARGETS, target_bsa, target_esp
 
 
 class TestMutator:
@@ -47,6 +47,11 @@ class TestSeeds:
         seeds = build_seeds()
         st = target_esp(seeds["esp"][1])
         assert st["groups"] >= 1
+
+    def test_bsa_seed_members(self):
+        st = target_bsa(_bsa_seed())
+        assert st["members"] >= 2
+        assert st["files"] == 3
 
     def test_corpus_load(self, tmp_path):
         (tmp_path / "a.esp").write_bytes(_esp_seed())

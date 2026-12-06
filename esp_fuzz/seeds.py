@@ -52,12 +52,17 @@ def _esp_compressed_seed() -> bytes:
 
 
 def _bsa_seed() -> bytes:
+    # v105 length-prefixed name: length byte counts the name bytes
+    # plus the terminating NUL (strlen+1).
     name = b"textures\\foo.nif\x00"
-    entry = bytes([len(name) + 2]) + name
+    entry = bytes([len(name)]) + name
+    # v105+ also stores bare NUL-terminated filenames in a names blob.
+    bare = b"bar.nif\x00"
     return (
         b"BSA\x00"
         + struct.pack("<IIIIIII", 105, 0, 1, 3, 8, 8, 0)
         + entry + b"\x00" + entry + b"\x00" + entry
+        + bare + bare
     )
 
 
